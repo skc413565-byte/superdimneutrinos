@@ -9,7 +9,7 @@
   <style>
     :root {
       --bg: #030306;
-      --panel: rgba(10, 11, 18, 0.82);
+      --panel: rgba(10, 11, 18, 0.84);
       --panel-elevated: rgba(20, 16, 28, 0.95);
       --border: rgba(255, 255, 255, 0.12);
       --crimson: #ff1726;
@@ -43,41 +43,42 @@
       display: flex;
       justify-content: center;
       padding: calc(74px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom));
-      transition: filter 0.08s ease;
     }
 
-    /* Anime Impact Frame Invert Flash on Critical Hits */
-    body.impact-flash {
-      filter: invert(1) contrast(1.8) saturate(2);
+    #flash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(255, 208, 70, 0.42), rgba(255, 23, 38, 0.28));
+      opacity: 0;
+      transition: opacity 0.14s ease-out;
     }
 
-    body.shake {
-      animation: animeShake 0.28s cubic-bezier(.36,.07,.19,.97) both;
+    #flash-overlay.active {
+      opacity: 1;
+    }
+
+    .container.shake {
+      animation: animeShake 0.26s cubic-bezier(.36,.07,.19,.97) both;
     }
 
     @keyframes animeShake {
-      10%, 90% { transform: translate3d(-3px, 2px, 0) rotate(-0.4deg); }
-      20%, 80% { transform: translate3d(4px, -2px, 0) rotate(0.4deg); }
-      30%, 50%, 70% { transform: translate3d(-4px, 3px, 0) rotate(-0.3deg); }
-      40%, 60% { transform: translate3d(4px, -3px, 0) rotate(0.3deg); }
+      10%, 90% { transform: translate3d(-3px, 2px, 0); }
+      20%, 80% { transform: translate3d(4px, -2px, 0); }
+      30%, 50%, 70% { transform: translate3d(-4px, 3px, 0); }
+      40%, 60% { transform: translate3d(4px, -3px, 0); }
     }
 
-    /* Dynamic Aurora + Perspective Cyber Grid */
     .aurora-bg {
       position: fixed;
-      inset: -20%;
+      inset: 0;
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(circle at 25% 20%, rgba(255, 23, 38, 0.24), transparent 45%),
-        radial-gradient(circle at 80% 30%, rgba(184, 41, 255, 0.18), transparent 45%),
-        radial-gradient(circle at 50% 85%, rgba(255, 208, 70, 0.14), transparent 50%);
-      animation: auroraDrift 9s ease-in-out infinite alternate;
-    }
-
-    @keyframes auroraDrift {
-      0% { transform: scale(1) rotate(0deg); }
-      100% { transform: scale(1.12) rotate(4deg); }
+        radial-gradient(circle at 25% 20%, rgba(255, 23, 38, 0.24), transparent 48%),
+        radial-gradient(circle at 80% 30%, rgba(184, 41, 255, 0.18), transparent 48%),
+        radial-gradient(circle at 50% 85%, rgba(255, 208, 70, 0.14), transparent 52%);
     }
 
     .cyber-grid {
@@ -85,12 +86,12 @@
       left: -35%;
       right: -35%;
       bottom: -18%;
-      height: 58%;
+      height: 55%;
       z-index: 0;
       pointer-events: none;
       background-image:
-        linear-gradient(to right, rgba(255, 23, 38, 0.22) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 208, 70, 0.16) 1px, transparent 1px);
+        linear-gradient(to right, rgba(255, 23, 38, 0.2) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 208, 70, 0.15) 1px, transparent 1px);
       background-size: 38px 38px;
       transform: perspective(320px) rotateX(64deg);
       transform-origin: bottom center;
@@ -104,7 +105,6 @@
       100% { background-position: 0 38px; }
     }
 
-    /* Fullscreen Canvas for Stars, Black Hole, Speed-Lines & Katana Slash Trails */
     #cosmos {
       position: fixed;
       inset: 0;
@@ -117,12 +117,11 @@
       inset: 0;
       z-index: 3;
       pointer-events: none;
-      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.26) 50%);
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.24) 50%);
       background-size: 100% 3px;
-      opacity: 0.35;
+      opacity: 0.32;
     }
 
-    /* Playable Animated Orbs & Domain Boss Targets */
     #game-targets {
       position: fixed;
       inset: 0;
@@ -138,9 +137,9 @@
       width: 52px;
       height: 52px;
       border-radius: 16px;
-      background: rgba(14, 14, 24, 0.86);
+      background: rgba(14, 14, 24, 0.88);
       border: 1.5px solid var(--crimson);
-      box-shadow: 0 0 24px var(--crimson-glow), inset 0 0 12px rgba(255, 23, 38, 0.32);
+      box-shadow: 0 0 20px var(--crimson-glow), inset 0 0 10px rgba(255, 23, 38, 0.32);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -149,41 +148,24 @@
       cursor: pointer;
       pointer-events: auto;
       will-change: transform;
-      backdrop-filter: blur(6px);
-    }
-
-    .game-orb::after {
-      content: "";
-      position: absolute;
-      inset: -4px;
-      border-radius: 19px;
-      border: 1px solid currentColor;
-      opacity: 0.35;
-      animation: orbAura 1.2s ease-in-out infinite alternate;
-    }
-
-    @keyframes orbAura {
-      from { transform: scale(0.94); opacity: 0.2; }
-      to { transform: scale(1.12); opacity: 0.65; }
     }
 
     .game-orb.gold-orb {
       border-color: var(--gold);
       color: var(--gold);
-      box-shadow: 0 0 26px var(--gold-glow), inset 0 0 12px rgba(255, 208, 70, 0.3);
+      box-shadow: 0 0 22px var(--gold-glow), inset 0 0 10px rgba(255, 208, 70, 0.3);
     }
 
     .game-orb.cyan-orb {
       border-color: var(--cyan);
       color: var(--cyan);
-      box-shadow: 0 0 24px rgba(0, 242, 255, 0.45), inset 0 0 12px rgba(0, 242, 255, 0.25);
+      box-shadow: 0 0 20px rgba(0, 242, 255, 0.45), inset 0 0 10px rgba(0, 242, 255, 0.25);
     }
 
     .game-orb:active {
-      transform: scale(0.72) !important;
+      transform: scale(0.74) !important;
     }
 
-    /* Boss Singularity Anomaly */
     .anomaly-orb {
       position: absolute;
       top: 0;
@@ -193,7 +175,7 @@
       border-radius: 50%;
       background: radial-gradient(circle, #000 34%, rgba(255, 23, 38, 0.95) 58%, rgba(255, 208, 70, 0.85) 80%, transparent 100%);
       border: 2px solid var(--gold);
-      box-shadow: 0 0 38px var(--crimson), 0 0 22px var(--gold);
+      box-shadow: 0 0 34px var(--crimson), 0 0 20px var(--gold);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -208,11 +190,10 @@
     }
 
     @keyframes anomalySpin {
-      from { transform: scale(0.9) rotate(-8deg); }
-      to { transform: scale(1.12) rotate(8deg); }
+      from { transform: scale(0.92) rotate(-6deg); }
+      to { transform: scale(1.1) rotate(6deg); }
     }
 
-    /* Expanding Shockwave Ring */
     .shockwave {
       position: fixed;
       width: 26px;
@@ -222,35 +203,33 @@
       pointer-events: none;
       z-index: 65;
       transform: translate(-50%, -50%) scale(0.3);
-      animation: waveExpand 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: waveExpand 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @keyframes waveExpand {
       0% { opacity: 1; transform: translate(-50%, -50%) scale(0.3); }
-      100% { opacity: 0; transform: translate(-50%, -50%) scale(5.5); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(5.2); }
     }
 
-    /* Anime Callout Text (+XP / BLACK FLASH / CRITICAL!) */
     .xp-popup {
       position: fixed;
       z-index: 75;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 800;
       color: var(--gold);
-      text-shadow: 0 0 14px rgba(255, 208, 70, 0.95), 0 2px 6px #000;
+      text-shadow: 0 0 12px rgba(255, 208, 70, 0.95), 0 2px 6px #000;
       pointer-events: none;
       white-space: nowrap;
-      animation: floatScore 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: floatScore 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @keyframes floatScore {
-      0% { opacity: 1; transform: translateY(0) scale(0.75) rotate(-4deg); }
-      40% { transform: translateY(-24px) scale(1.22) rotate(2deg); }
-      100% { opacity: 0; transform: translateY(-56px) scale(1.05) rotate(0deg); }
+      0% { opacity: 1; transform: translateY(0) scale(0.75); }
+      40% { transform: translateY(-22px) scale(1.18); }
+      100% { opacity: 0; transform: translateY(-52px) scale(1.02); }
     }
 
-    /* Top Anime HUD Bar */
     .hud-top {
       position: fixed;
       top: calc(10px + env(safe-area-inset-top));
@@ -260,22 +239,14 @@
       width: calc(100% - 24px);
       max-width: 460px;
       padding: 9px 13px;
-      background: rgba(8, 9, 15, 0.92);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: rgba(8, 9, 15, 0.94);
       border: 1px solid rgba(255, 208, 70, 0.42);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.8), 0 0 18px rgba(255, 23, 38, 0.2);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.8);
       border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      animation: hudDrop 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes hudDrop {
-      from { opacity: 0; transform: translate(-50%, -24px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
     }
 
     .hud-left {
@@ -294,7 +265,6 @@
       font-size: 0.68rem;
       font-weight: 800;
       letter-spacing: 0.8px;
-      box-shadow: 0 0 14px var(--crimson-glow);
     }
 
     .combo-pill {
@@ -312,8 +282,7 @@
 
     .combo-pill.active {
       opacity: 1;
-      transform: scale(1.1);
-      box-shadow: 0 0 12px var(--gold-glow);
+      transform: scale(1.08);
     }
 
     .xp-wrap {
@@ -345,18 +314,14 @@
       height: 100%;
       width: 6%;
       background: linear-gradient(90deg, var(--crimson), var(--gold), var(--cyan));
-      box-shadow: 0 0 14px var(--gold);
       transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    /* Anime Opening Splash Screen */
     #enter-screen {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: radial-gradient(circle at center, rgba(28, 6, 12, 0.96), rgba(2, 2, 5, 0.99));
-      backdrop-filter: blur(26px);
-      -webkit-backdrop-filter: blur(26px);
+      background: radial-gradient(circle at center, rgba(28, 6, 12, 0.98), rgba(2, 2, 5, 0.99));
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -364,13 +329,12 @@
       padding: 24px;
       text-align: center;
       cursor: pointer;
-      transition: opacity 0.45s ease, visibility 0.45s ease, transform 0.45s ease;
+      transition: opacity 0.38s ease, visibility 0.38s ease;
     }
 
     #enter-screen.hidden {
       opacity: 0;
       visibility: hidden;
-      transform: scale(1.12);
       pointer-events: none;
     }
 
@@ -380,7 +344,7 @@
       height: 112px;
       border-radius: 50%;
       border: 2px solid var(--gold);
-      box-shadow: 0 0 46px rgba(255, 23, 38, 0.65), inset 0 0 26px rgba(255, 208, 70, 0.3);
+      box-shadow: 0 0 42px rgba(255, 23, 38, 0.65), inset 0 0 24px rgba(255, 208, 70, 0.3);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -409,7 +373,6 @@
     .crest-frame i {
       font-size: 2.1rem;
       color: var(--gold);
-      filter: drop-shadow(0 0 14px var(--gold-glow));
     }
 
     @keyframes pulseCrest {
@@ -432,7 +395,7 @@
       font-weight: 900;
       letter-spacing: 3px;
       color: var(--text);
-      text-shadow: 0 0 26px var(--crimson-glow);
+      text-shadow: 0 0 24px var(--crimson-glow);
       margin-bottom: 14px;
     }
 
@@ -446,10 +409,8 @@
       border-radius: 999px;
       border: 1px solid rgba(0, 242, 255, 0.45);
       background: rgba(0, 242, 255, 0.08);
-      box-shadow: 0 0 18px rgba(0, 242, 255, 0.2);
     }
 
-    /* Main Cockpit Container */
     .container {
       position: relative;
       z-index: 4;
@@ -464,7 +425,6 @@
       pointer-events: none !important;
     }
 
-    /* Anime Magic-Circle Singularity Core */
     .profile {
       text-align: center;
       padding-top: 2px;
@@ -472,8 +432,8 @@
 
     .logo-stage {
       position: relative;
-      width: 142px;
-      height: 142px;
+      width: 140px;
+      height: 140px;
       margin: 0 auto 8px;
       display: flex;
       align-items: center;
@@ -483,34 +443,26 @@
     }
 
     .logo-stage:active {
-      transform: scale(0.86) !important;
+      transform: scale(0.88) !important;
     }
 
     @keyframes hoverFloat {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-9px); }
+      50% { transform: translateY(-8px); }
     }
 
     .logo-aura {
       position: absolute;
-      inset: 4px;
+      inset: 6px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 23, 38, 0.55), rgba(184, 41, 255, 0.22) 52%, transparent 74%);
-      filter: blur(14px);
-      animation: auraPulse 2s ease-in-out infinite alternate;
-    }
-
-    @keyframes auraPulse {
-      from { transform: scale(0.9); opacity: 0.7; }
-      to { transform: scale(1.18); opacity: 1; }
+      background: radial-gradient(circle, rgba(255, 23, 38, 0.52), rgba(184, 41, 255, 0.22) 52%, transparent 74%);
     }
 
     .cosmic-svg {
-      width: 138px;
-      height: 138px;
+      width: 136px;
+      height: 136px;
       position: relative;
       z-index: 2;
-      filter: drop-shadow(0 0 18px rgba(255, 23, 38, 0.75));
     }
 
     .spin-cw { transform-origin: 60px 60px; animation: rotateCW 11s linear infinite; }
@@ -525,26 +477,17 @@
       100% { transform: scale(1.22); }
     }
 
-    /* Glitching Anime Character Title */
     .title-classic {
-      position: relative;
       font-family: 'Cinzel', serif;
       font-size: 1.25rem;
       font-weight: 900;
       letter-spacing: 1.6px;
       color: var(--text);
-      text-shadow: 0 0 22px var(--crimson-glow);
-      animation: titleGlitch 5s infinite;
+      text-shadow: 0 0 20px var(--crimson-glow);
     }
 
     .title-classic span {
       color: var(--gold);
-    }
-
-    @keyframes titleGlitch {
-      0%, 92%, 100% { transform: skewX(0deg); text-shadow: 0 0 22px var(--crimson-glow); }
-      94% { transform: skewX(-8deg); text-shadow: -3px 0 var(--cyan), 3px 0 var(--crimson); }
-      96% { transform: skewX(6deg); text-shadow: 3px 0 var(--gold), -3px 0 var(--purple); }
     }
 
     .class-subtitle {
@@ -568,30 +511,15 @@
       font-weight: 800;
       color: var(--gold);
       letter-spacing: 0.7px;
-      animation: hintPulse 2s ease-in-out infinite alternate;
     }
 
-    @keyframes hintPulse {
-      from { box-shadow: 0 0 6px rgba(255, 208, 70, 0.15); }
-      to { box-shadow: 0 0 18px rgba(255, 208, 70, 0.45); }
-    }
-
-    /* Animated Beveled HUD Cards */
     .card {
       position: relative;
       background: var(--panel);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 15px;
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      animation: cardFloat 4.5s ease-in-out infinite alternate;
-    }
-
-    @keyframes cardFloat {
-      from { transform: translateY(0px); }
-      to { transform: translateY(-3px); }
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75);
     }
 
     .card::before, .card::after {
@@ -632,7 +560,6 @@
       color: var(--gold);
     }
 
-    /* Soundtrack Deck */
     .now-playing-bar {
       padding: 11px 13px;
       background: linear-gradient(90deg, rgba(255, 23, 38, 0.18), rgba(184, 41, 255, 0.12), rgba(255, 208, 70, 0.1));
@@ -642,7 +569,6 @@
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
-      transition: transform 0.15s ease;
     }
 
     .now-playing-bar:active {
@@ -661,7 +587,6 @@
       border-radius: 50%;
       background: radial-gradient(circle, var(--gold) 18%, #111 22%, #111 55%, var(--crimson) 58%, #000 100%);
       border: 1.5px solid var(--gold);
-      box-shadow: 0 0 12px var(--crimson-glow);
       animation: rotateCW 3s linear infinite;
     }
 
@@ -689,12 +614,11 @@
       color: var(--gold);
     }
 
-    /* RPG Console Mode Tabs */
     .tab-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 7px;
-      background: rgba(9, 10, 16, 0.9);
+      background: rgba(9, 10, 16, 0.92);
       padding: 6px;
       border-radius: 14px;
       border: 1px solid rgba(255, 208, 70, 0.3);
@@ -711,33 +635,24 @@
       font-weight: 800;
       letter-spacing: 0.8px;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
 
     .tab-btn.active {
       background: linear-gradient(135deg, rgba(255, 23, 38, 0.28), rgba(255, 208, 70, 0.16));
       border-color: var(--gold);
       color: var(--text);
-      box-shadow: 0 0 18px rgba(255, 23, 38, 0.35);
     }
 
     .tab-panel {
       display: none;
       flex-direction: column;
       gap: 13px;
-      animation: panelSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .tab-panel.active {
       display: flex;
     }
 
-    @keyframes panelSlide {
-      from { opacity: 0; transform: translateX(-10px) scale(0.98); }
-      to { opacity: 1; transform: translateX(0) scale(1); }
-    }
-
-    /* Classified Lore Dossiers */
     .lore-list {
       display: flex;
       flex-direction: column;
@@ -749,14 +664,11 @@
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border);
-      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .lore-item.unlocked {
       border-color: var(--gold);
       background: linear-gradient(135deg, rgba(255, 208, 70, 0.12), rgba(255, 23, 38, 0.08));
-      box-shadow: 0 0 22px rgba(255, 208, 70, 0.18);
-      transform: scale(1.01);
     }
 
     .lore-head {
@@ -788,7 +700,6 @@
       line-height: 1.45;
     }
 
-    /* Stat Bars */
     .stat-row {
       margin-bottom: 10px;
     }
@@ -817,10 +728,8 @@
       height: 100%;
       background: linear-gradient(90deg, var(--crimson), var(--gold), var(--cyan));
       border-radius: 99px;
-      box-shadow: 0 0 10px var(--crimson-glow);
     }
 
-    /* Tactical Armory & Social Warp Portals */
     .links {
       display: flex;
       flex-direction: column;
@@ -838,7 +747,6 @@
       color: var(--text);
       text-decoration: none;
       cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
     .link-pill:active {
@@ -900,11 +808,6 @@
       text-decoration: none;
     }
 
-    .music-tile:active {
-      transform: scale(0.97);
-      border-color: var(--gold);
-    }
-
     .music-tile i {
       font-size: 1.35rem;
       color: var(--spotify);
@@ -948,7 +851,6 @@
       100% { height: 14px; }
     }
 
-    /* Bottom Floating Anime Ultimate Dock */
     .bottom-dock {
       position: fixed;
       bottom: calc(14px + env(safe-area-inset-bottom));
@@ -964,14 +866,12 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      background: rgba(10, 11, 17, 0.94);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(10, 11, 17, 0.96);
       border: 1px solid rgba(255, 208, 70, 0.5);
       padding: 9px 14px;
       border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.8), 0 0 14px rgba(255, 23, 38, 0.25);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.85);
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.66rem;
       font-weight: 800;
@@ -981,7 +881,7 @@
     }
 
     .dock-pill.domain-btn {
-      background: linear-gradient(135deg, rgba(255, 23, 38, 0.32), rgba(184, 41, 255, 0.28));
+      background: linear-gradient(135deg, rgba(255, 23, 38, 0.35), rgba(184, 41, 255, 0.3));
       border-color: var(--crimson);
       color: var(--gold);
     }
@@ -993,11 +893,13 @@
 </head>
 <body>
 
-  <!-- Primary Audio Element -->
-  <audio id="bg-music" loop preload="auto" playsinline>
-    <source src="song.m4a" type="audio/mp4">
+  <!-- Primary Audio Element (Plays song.mp3 directly on tap) -->
+  <audio id="bg-music" loop preload="auto" playsinline webkit-playsinline>
     <source src="song.mp3" type="audio/mpeg">
+    <source src="song.m4a" type="audio/mp4">
   </audio>
+
+  <div id="flash-overlay"></div>
 
   <!-- Anime Opening Splash Screen -->
   <div id="enter-screen">
@@ -1079,8 +981,8 @@
         <div class="np-left">
           <div class="np-disc"></div>
           <div class="np-info">
-            <strong>Pray For Me</strong>
-            <span>The Weeknd, Kendrick Lamar</span>
+            <strong>Rap God</strong>
+            <span>Eminem</span>
           </div>
         </div>
         <span class="np-badge" id="np-state">READY</span>
@@ -1139,7 +1041,7 @@
           <div class="stat-track"><div class="stat-fill" style="width:95%"></div></div>
         </div>
         <div class="stat-row">
-          <div class="stat-meta"><span>NOIR SYNTH & R&B VIBES</span><span>99</span></div>
+          <div class="stat-meta"><span>RAP, SYNTH & HIGH-TEMPO FLOW</span><span>99</span></div>
           <div class="stat-track"><div class="stat-fill" style="width:99%"></div></div>
         </div>
         <div class="stat-row">
@@ -1236,6 +1138,7 @@
     document.addEventListener("DOMContentLoaded", () => {
       const enterScreen = document.getElementById("enter-screen");
       const mainContainer = document.getElementById("main-container");
+      const flashOverlay = document.getElementById("flash-overlay");
       const audio = document.getElementById("bg-music");
       const audioDock = document.getElementById("audio-dock");
       const statusText = document.getElementById("audio-status");
@@ -1255,33 +1158,38 @@
       let activeAnomaly = null;
       let domainActive = false;
 
+      function ensureAudioCtx() {
+        if (!sfxCtx) sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (sfxCtx.state === "suspended") sfxCtx.resume();
+        return sfxCtx;
+      }
+
       function playSynth(freq = 520, endFreq = 920, duration = 0.14, type = "triangle") {
         try {
-          if (!sfxCtx) sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
-          if (sfxCtx.state === "suspended") sfxCtx.resume();
-          const osc = sfxCtx.createOscillator();
-          const gain = sfxCtx.createGain();
+          const ctx = ensureAudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
           osc.type = type;
-          osc.frequency.setValueAtTime(freq, sfxCtx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(endFreq, sfxCtx.currentTime + duration);
-          gain.gain.setValueAtTime(0.13, sfxCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, sfxCtx.currentTime + duration);
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + duration);
+          gain.gain.setValueAtTime(0.14, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
           osc.connect(gain);
-          gain.connect(sfxCtx.destination);
+          gain.connect(ctx.destination);
           osc.start();
-          osc.stop(sfxCtx.currentTime + duration);
+          osc.stop(ctx.currentTime + duration);
         } catch (e) {}
       }
 
       function triggerShake() {
-        document.body.classList.remove("shake");
-        void document.body.offsetWidth;
-        document.body.classList.add("shake");
+        mainContainer.classList.remove("shake");
+        void mainContainer.offsetWidth;
+        mainContainer.classList.add("shake");
       }
 
       function triggerImpactFlash() {
-        document.body.classList.add("impact-flash");
-        setTimeout(() => document.body.classList.remove("impact-flash"), 75);
+        flashOverlay.classList.add("active");
+        setTimeout(() => flashOverlay.classList.remove("active"), 110);
       }
 
       function spawnShockwave(x, y, color = "#ffd046") {
@@ -1291,15 +1199,27 @@
         wave.style.top = `${y}px`;
         wave.style.borderColor = color;
         document.body.appendChild(wave);
-        setTimeout(() => wave.remove(), 520);
+        setTimeout(() => wave.remove(), 500);
       }
 
-      function updateAudioUI(playing) {
+      function updateAudioUI(playing, label = "SOUND ON") {
         isPlaying = playing;
-        statusText.textContent = playing ? "SOUND ON" : "MUTED";
+        statusText.textContent = playing ? label : "MUTED";
         npState.textContent = playing ? "PLAYING" : "PAUSED";
         dockEq.style.opacity = playing ? "1" : "0.3";
         cardEq.style.opacity = playing ? "1" : "0.3";
+      }
+
+      function startPrimaryAudio() {
+        audio.volume = 0.9;
+        const p = audio.play();
+        if (p !== undefined) {
+          p.then(() => {
+            updateAudioUI(true, "SOUND ON");
+          }).catch(() => {
+            npState.textContent = "TAP TO PLAY";
+          });
+        }
       }
 
       function handleEnter(e) {
@@ -1311,22 +1231,16 @@
         entered = true;
 
         enterScreen.classList.add("hidden");
-        setTimeout(() => { enterScreen.style.display = "none"; }, 450);
+        setTimeout(() => { enterScreen.style.display = "none"; }, 400);
 
         setTimeout(() => {
           mainContainer.classList.remove("click-locked");
         }, 560);
 
+        ensureAudioCtx();
         triggerImpactFlash();
         playSynth(280, 920, 0.28, "sawtooth");
-
-        audio.volume = 0.85;
-        audio.load();
-        const p = audio.play();
-        if (p !== undefined) {
-          p.then(() => updateAudioUI(true))
-           .catch(() => { npState.textContent = "TAP TO PLAY"; });
-        }
+        startPrimaryAudio();
       }
 
       enterScreen.addEventListener("pointerdown", handleEnter);
@@ -1334,18 +1248,18 @@
 
       function toggleAudio(e) {
         e.stopPropagation();
+        ensureAudioCtx();
         if (isPlaying) {
           audio.pause();
           updateAudioUI(false);
         } else {
-          audio.play().then(() => updateAudioUI(true)).catch(() => {});
+          startPrimaryAudio();
         }
       }
 
       audioDock.addEventListener("click", toggleAudio);
       npBar.addEventListener("click", toggleAudio);
 
-      // Lore & Black Flash Combo XP Engine
       const loreData = [
         {
           id: 1,
@@ -1360,7 +1274,7 @@
         {
           id: 3,
           req: 100,
-          text: "Driven by Formula 1 pure speed, classic noir gold-and-crimson aesthetics, and late-night synth & R&B frequencies."
+          text: "Driven by Formula 1 pure speed, classic noir gold-and-crimson aesthetics, and high-tempo lyrical flow."
         }
       ];
 
@@ -1398,7 +1312,7 @@
         pop.style.left = `${Math.min(window.innerWidth - 140, Math.max(12, x))}px`;
         pop.style.top = `${Math.max(70, y)}px`;
         document.body.appendChild(pop);
-        setTimeout(() => pop.remove(), 950);
+        setTimeout(() => pop.remove(), 900);
 
         let unlocked = 0;
         loreData.forEach(item => {
@@ -1419,14 +1333,12 @@
         }
       }
 
-      // Tap Center Singularity Core
       document.getElementById("core-tap").addEventListener("pointerdown", (e) => {
         e.stopPropagation();
         spawnShockwave(e.clientX, e.clientY, "#ffd046");
         addXP(12, e.clientX - 24, e.clientY - 24);
       });
 
-      // RPG Tab Switching
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           playSynth(400, 680, 0.08);
@@ -1437,7 +1349,6 @@
         });
       });
 
-      // Copy Free Fire India UID
       document.getElementById("ff-uid-pill").addEventListener("click", () => {
         navigator.clipboard.writeText("2159265021");
         playSynth(620, 1060, 0.14);
@@ -1450,7 +1361,6 @@
         }, 2000);
       });
 
-      // Playable Roaming Game Orbs + Katana Swipe Slicing
       let width = window.innerWidth;
       let height = window.innerHeight;
       const bursts = [];
@@ -1465,7 +1375,7 @@
         { icon: "fa-solid fa-chess-knight", style: "cyan-orb", pts: 15 }
       ];
 
-      function createBurst(x, y, color, count = 18) {
+      function createBurst(x, y, color, count = 16) {
         for (let k = 0; k < count; k++) {
           const ang = (Math.PI * 2 * k) / count;
           const spd = Math.random() * 5 + 2.2;
@@ -1482,13 +1392,13 @@
 
       function hitOrb(state, cx, cy) {
         spawnShockwave(cx, cy, state.color);
-        createBurst(state.x + 26, state.y + 26, state.color, 18);
+        createBurst(state.x + 26, state.y + 26, state.color, 16);
         addXP(state.pts, cx - 24, cy - 24);
 
         state.x = Math.random() > 0.5 ? 10 : width - 62;
         state.y = Math.random() * (height - 150) + 75;
-        state.vx = (Math.random() - 0.5) * 2.8;
-        state.vy = (Math.random() - 0.5) * 2.8;
+        state.vx = (Math.random() - 0.5) * 2.6;
+        state.vy = (Math.random() - 0.5) * 2.6;
       }
 
       const orbs = orbTypes.map((cfg) => {
@@ -1503,10 +1413,10 @@
           color: cfg.style === "gold-orb" ? "#ffd046" : (cfg.style === "cyan-orb" ? "#00f2ff" : "#ff1726"),
           x: Math.random() * (width - 62) + 10,
           y: Math.random() * (height - 140) + 70,
-          vx: (Math.random() - 0.5) * 2.3,
-          vy: (Math.random() - 0.5) * 2.3,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: (Math.random() - 0.5) * 2.2,
           rot: Math.random() * 360,
-          vRot: (Math.random() - 0.5) * 1.6,
+          vRot: (Math.random() - 0.5) * 1.5,
           cooldown: 0
         };
 
@@ -1518,11 +1428,10 @@
         return state;
       });
 
-      // Swipe Slash Trail + Automatic Orb Slicing on Touch/Mouse Drag
       window.addEventListener("pointermove", (e) => {
         if (!entered) return;
         slashPoints.push({ x: e.clientX, y: e.clientY, life: 1 });
-        if (slashPoints.length > 16) slashPoints.shift();
+        if (slashPoints.length > 14) slashPoints.shift();
 
         for (const o of orbs) {
           if (o.cooldown > 0) continue;
@@ -1535,7 +1444,6 @@
         }
       });
 
-      // Domain Expansion Ultimate & Boss Singularity Anomaly
       function spawnAnomaly() {
         if (activeAnomaly) return;
         const el = document.createElement("div");
@@ -1559,7 +1467,7 @@
           e.stopPropagation();
           clearTimeout(removeTimer);
           spawnShockwave(e.clientX, e.clientY, "#ffd046");
-          createBurst(ax + 36, ay + 36, "#ffd046", 30);
+          createBurst(ax + 36, ay + 36, "#ffd046", 26);
           addXP(50, e.clientX - 30, e.clientY - 30, true);
           el.remove();
           activeAnomaly = null;
@@ -1574,12 +1482,12 @@
         playSynth(180, 880, 0.4, "sawtooth");
         spawnAnomaly();
         for (const o of orbs) {
-          o.vx *= 2.1;
-          o.vy *= 2.1;
+          o.vx = Math.max(-5, Math.min(5, o.vx * 1.8));
+          o.vy = Math.max(-5, Math.min(5, o.vy * 1.8));
         }
         setTimeout(() => {
           domainActive = false;
-        }, 5500);
+        }, 5000);
       });
 
       setInterval(spawnAnomaly, 17000);
@@ -1600,7 +1508,6 @@
         }
       }
 
-      // Anime Canvas: Starfield, Manga Speed-Lines, Rotating Singularity & Slash Trails
       const canvas = document.getElementById("cosmos");
       const ctx = canvas.getContext("2d");
       let particles = [];
@@ -1614,7 +1521,7 @@
       window.addEventListener("resize", resize);
       resize();
 
-      for (let i = 0; i < 85; i++) {
+      for (let i = 0; i < 75; i++) {
         particles.push({
           x: Math.random() * width,
           y: Math.random() * height,
@@ -1639,11 +1546,10 @@
         ctx.clearRect(0, 0, width, height);
         updateOrbs();
 
-        // Anime Manga Radial Speed-Lines during Combo >= 3 or Domain Expansion
         if (combo >= 3 || domainActive) {
           const cx = width / 2;
           const cy = height * 0.24;
-          const lineCount = domainActive ? 34 : 18;
+          const lineCount = domainActive ? 30 : 16;
           ctx.save();
           for (let i = 0; i < lineCount; i++) {
             const ang = (Math.PI * 2 * i) / lineCount + Math.random() * 0.08;
@@ -1659,7 +1565,6 @@
           ctx.restore();
         }
 
-        // Floating Anime Runes / Kanji Particles
         ctx.font = "700 14px 'JetBrains Mono', monospace";
         for (const g of floatingGlyphs) {
           g.y += g.vy;
@@ -1671,7 +1576,6 @@
           ctx.fillText(g.char, g.x, g.y);
         }
 
-        // Rotating Singularity in Background
         const bx = width * 0.16;
         const by = height * 0.76;
         const grad = ctx.createRadialGradient(bx, by, 12, bx, by, 100);
@@ -1702,10 +1606,9 @@
         ctx.lineWidth = 1.6;
         ctx.stroke();
 
-        // Starfield
         for (const p of particles) {
-          p.x += p.vx * (domainActive ? 2.5 : 1);
-          p.y += p.vy * (domainActive ? 2.5 : 1);
+          p.x += p.vx * (domainActive ? 2.2 : 1);
+          p.y += p.vy * (domainActive ? 2.2 : 1);
           if (p.x < 0) p.x = width;
           if (p.x > width) p.x = 0;
           if (p.y < 0) p.y = height;
@@ -1717,7 +1620,6 @@
           ctx.fill();
         }
 
-        // Katana Swipe Slash Trail
         if (slashPoints.length > 1) {
           for (let i = 1; i < slashPoints.length; i++) {
             const p0 = slashPoints[i - 1];
@@ -1736,7 +1638,6 @@
           if (slashPoints[i].life <= 0) slashPoints.splice(i, 1);
         }
 
-        // Orb Explosion Particles
         for (let i = bursts.length - 1; i >= 0; i--) {
           const b = bursts[i];
           b.x += b.vx;
