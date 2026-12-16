@@ -893,11 +893,8 @@
 </head>
 <body>
 
-  <!-- Primary Audio Element (Plays song.mp3 directly on tap) -->
-  <audio id="bg-music" loop preload="auto" playsinline webkit-playsinline>
-    <source src="song.mp3" type="audio/mpeg">
-    <source src="song.m4a" type="audio/mp4">
-  </audio>
+  <!-- Primary Audio Element -->
+  <audio id="bg-music" src="song.mp3" loop preload="auto" playsinline webkit-playsinline></audio>
 
   <div id="flash-overlay"></div>
 
@@ -1151,6 +1148,7 @@
 
       let isPlaying = false;
       let entered = false;
+      let wantAudio = false;
       let xp = 0;
       let combo = 1;
       let comboTimer = null;
@@ -1211,22 +1209,37 @@
       }
 
       function startPrimaryAudio() {
+        wantAudio = true;
         audio.volume = 0.9;
         const p = audio.play();
         if (p !== undefined) {
           p.then(() => {
             updateAudioUI(true, "SOUND ON");
           }).catch(() => {
-            npState.textContent = "TAP TO PLAY";
+            npState.textContent = "LOADING...";
           });
         }
       }
+
+      // Auto-resume once the 10 MB MP3 buffers enough frames
+      audio.addEventListener("canplay", () => {
+        if (wantAudio && audio.paused) {
+          audio.play().then(() => updateAudioUI(true, "SOUND ON")).catch(() => {});
+        }
+      });
+
+      audio.addEventListener("playing", () => {
+        updateAudioUI(true, "SOUND ON");
+      });
 
       function handleEnter(e) {
         if (e) {
           e.preventDefault();
           e.stopPropagation();
         }
+        // Always attempt audio.play() inside a valid touchend/click gesture
+        startPrimaryAudio();
+
         if (entered) return;
         entered = true;
 
@@ -1240,16 +1253,17 @@
         ensureAudioCtx();
         triggerImpactFlash();
         playSynth(280, 920, 0.28, "sawtooth");
-        startPrimaryAudio();
       }
 
-      enterScreen.addEventListener("pointerdown", handleEnter);
+      // Use touchend and click (valid mobile user-activation gestures for HTML5 audio)
+      enterScreen.addEventListener("touchend", handleEnter, { passive: false });
       enterScreen.addEventListener("click", handleEnter);
 
       function toggleAudio(e) {
         e.stopPropagation();
         ensureAudioCtx();
         if (isPlaying) {
+          wantAudio = false;
           audio.pause();
           updateAudioUI(false);
         } else {
@@ -1279,6 +1293,11 @@
       ];
 
       function addXP(baseAmount, x, y, isCritical = false) {
+        // Backup audio unlock if initial network buffer delayed playback
+        if (wantAudio && audio.paused) {
+          audio.play().then(() => updateAudioUI(true, "SOUND ON")).catch(() => {});
+        }
+
         combo = Math.min(5, combo + 1);
         clearTimeout(comboTimer);
         comboPill.textContent = `${combo}X COMBO`;
